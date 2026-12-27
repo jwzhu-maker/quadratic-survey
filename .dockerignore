@@ -1,0 +1,10 @@
+.git
+.github
+.idea
+.env
+.env.*
+config.local.php
+assets/uploads/
+**/node_modules/
+tests/
+docs/

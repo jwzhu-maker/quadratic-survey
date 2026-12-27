@@ -1,0 +1,66 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+
+# MacOS files
+.DS_Store
+.AppleDouble
+.LSOverride
+# Thumbnails
+._*
+# Files that might appear on external disk
+.Spotlight-V100
+.Trashes
+
+# Windows files
+#RECYCLER/
+#System Volume Information
+ehthumbs.db
+Thumbs.db
+
+# Intellij
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+gen/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Eclipse
+.classpath
+.project
+.settings/
+.metadata/
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.settings/
+.loadpath
+.externalToolBuilders/
+
+
+# Local configuration and runtime data (never commit credentials or uploads)
+config.local.php
+.env
+.env.*
+assets/uploads/
+.VSCodeCounter/
+node_modules/

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP syntax check
+        run: |
+          docker run --rm -v "$PWD":/app -w /app php:8.2-cli \
+            sh -c 'fail=0; for f in *.php app/*/*.php scripts/*.php tests/*.php; do php -l "$f" >/dev/null || fail=1; done; exit $fail'
+
+      - name: Generate dev passwords
+        run: ./scripts/init-env.sh
+
+      - name: Start stack
+        run: docker compose up -d --build --wait
+
+      - name: Database upgrade regression
+        run: bash tests/migration_test.sh
+
+      - name: End-to-end smoke test
+        run: ./tests/smoke_test.sh
+
+      - name: Email and simultaneous submissions
+        run: docker compose exec -T web php tests/mail_test.php
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs

@@ -1,0 +1,58 @@
+# Local development stack: PHP 8.2 + Apache, MySQL 8.0.
+#   ./scripts/init-env.sh          # once: writes .env with random passwords and the admin login
+#   docker compose up -d --build
+#   open http://localhost:8080
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: survey_db
+      MYSQL_USER: survey
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run ./scripts/init-env.sh first}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run ./scripts/init-env.sh first}
+    volumes:
+      - ./database/survey_db_dump_20230724.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      retries: 30
+
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      DB_HOST: db
+      DB_USER: survey
+      DB_PASSWORD: ${DB_PASSWORD:?Run ./scripts/init-env.sh first}
+      DB_NAME: survey_db
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      APP_DEBUG: ${APP_DEBUG:-0}
+      APP_TIMEZONE: ${APP_TIMEZONE:-}
+      PUBLIC_SURVEY_EMAIL_DOMAIN: ${PUBLIC_SURVEY_EMAIL_DOMAIN:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_ENCRYPTION: ${SMTP_ENCRYPTION:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@example.com}
+    # The bind mount below hides the image's writable assets/uploads/, so create it writable
+    # for Apache. Then update an older database, create the first admin from .env (if missing)
+    # and start Apache.
+    command: ["sh", "-c", "mkdir -p assets/uploads && chown www-data:www-data assets/uploads && php scripts/migrate.php && php scripts/create_admin.php && exec apache2-foreground"]
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    # Lets `docker compose up --wait` return only once pages are being served.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/login.php"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  db_data:

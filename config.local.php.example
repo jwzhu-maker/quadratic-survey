@@ -1,0 +1,18 @@
+<?php
+// Copy to config.local.php (git-ignored) for installs that cannot use environment variables.
+return array(
+  'DB_HOST' => 'localhost',
+  'DB_USER' => 'survey',
+  'DB_PASSWORD' => 'change-me',
+  'DB_NAME' => 'survey_db',
+  'APP_BASE_URL' => 'https://survey.example.com',
+  'APP_DEBUG' => '0',
+  // Any SMTP server works; Gmail is the default. Port 465 uses ssl, other ports tls (STARTTLS).
+  // 'SMTP_HOST' => 'smtp.gmail.com',
+  // 'SMTP_PORT' => '587',
+  // 'SMTP_ENCRYPTION' => 'tls', // tls, ssl or none
+  'SMTP_USERNAME' => '',
+  'SMTP_PASSWORD' => '',
+  'SMTP_FROM' => 'no-reply@example.com',
+  // 'PUBLIC_SURVEY_EMAIL_DOMAIN' => 'example.org',
+);

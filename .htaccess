@@ -1,0 +1,31 @@
+Options -Indexes
+# nginx ignores this file: docs/nginx.conf repeats its rules. Keep the two in step.
+
+# Block web access to version control, IDE settings, database dumps, docs, tooling and config.
+RedirectMatch 404 /\.(git|idea|vscode|fleet|VSCodeCounter)(/|$)
+<FilesMatch "(\.(sql|md|phar|example|ini|yml|yaml|lock)|^Dockerfile|^config\.local\.php|^\.env.*|^\.gitignore|^\.htaccess)$">
+  Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# These paths are relative to this file, so the rules also hold when the app runs in a subfolder.
+# app/ holds the PHP code that the public pages include; it is never requested directly.
+RewriteRule ^(app|database|docs|docker|scripts|tests|PHPMailer|PHPMailer-master)(/|$) - [R=404,L]
+# Uploaded files must never execute as PHP.
+RewriteRule ^assets/uploads/.*\.(php\d?|phtml|phar|pht|phps)(/|$) - [R=404,L,NC]
+
+# Pages that were renamed: send old links and bookmarks to the new names, keeping the query string.
+# 308 keeps the request method, so a form posted to an old URL still arrives as a POST.
+RewriteCond %{REQUEST_URI} ^(.*/)surveystart\.php$
+RewriteRule ^surveystart\.php$ %1survey_start.php [R=308,L]
+RewriteCond %{REQUEST_URI} ^(.*/)surveycancel\.php$
+RewriteRule ^surveycancel\.php$ %1survey_cancel.php [R=308,L]
+RewriteCond %{REQUEST_URI} ^(.*/)surveyend\.php$
+RewriteRule ^surveyend\.php$ %1survey_confirmation.php [R=308,L]
+RewriteCond %{REQUEST_URI} ^(.*/)download_survey_result\.php$
+RewriteRule ^download_survey_result\.php$ %1survey_export.php [R=308,L]
+
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(([A-Za-z0-9\-]+/)*[A-Za-z0-9\-]+)?$ $1.php

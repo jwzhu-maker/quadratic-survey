@@ -1,0 +1,4 @@
+# Code that the public pages include; never served directly.
+# This blocks app/ wherever the app is installed, including a subfolder,
+# where the root .htaccess rule (which only matches /app/ at the site root) does not apply.
+Require all denied
